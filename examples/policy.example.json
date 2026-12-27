@@ -1,0 +1,130 @@
+{
+  "hosts": {
+    "owner-pc": "192.0.2.10",
+    "iphone": "192.0.2.20",
+    "nas": "192.0.2.40"
+  },
+  "tagOwners": {
+    "tag:muse": ["autogroup:admin"],
+    "tag:worker": ["autogroup:admin"],
+    "tag:vault-relay": ["autogroup:admin"]
+  },
+  "acls": [],
+  "grants": [
+    {"src": ["tag:muse"], "dst": ["tag:worker"], "ip": ["tcp:22"]},
+    {"src": ["tag:muse"], "dst": ["tag:vault-relay"], "ip": ["tcp:443"]},
+    {"src": ["owner-pc"], "dst": ["tag:worker"], "ip": ["tcp:22"]},
+    {"src": ["owner-pc"], "dst": ["tag:vault-relay"], "ip": ["tcp:443"]}
+  ],
+  "ssh": [
+    {"action": "accept", "src": ["tag:muse"], "dst": ["tag:worker"], "users": ["builder"]},
+    {"action": "accept", "src": ["owner@example.com"], "dst": ["tag:worker"], "users": ["owner"]}
+  ],
+  "sshTests": [
+    {"src": "tag:muse", "dst": ["tag:worker"], "accept": ["builder"], "deny": ["root", "owner"]},
+    {"src": "owner@example.com", "dst": ["tag:worker"], "accept": ["owner"], "deny": ["root", "builder"]}
+  ],
+  "tests": [
+    {
+      "src": "tag:muse",
+      "proto": "tcp",
+      "accept": ["tag:worker:22", "tag:vault-relay:443"],
+      "deny": [
+        "tag:worker:443", "tag:worker:445", "tag:worker:3389",
+        "tag:vault-relay:22", "tag:vault-relay:445", "tag:vault-relay:3389",
+        "owner-pc:22", "owner-pc:443", "owner-pc:445", "owner-pc:3389",
+        "iphone:22", "iphone:443", "iphone:445", "iphone:3389",
+        "nas:22", "nas:443", "nas:445", "nas:3389"
+      ]
+    },
+    {
+      "src": "tag:muse",
+      "proto": "udp",
+      "deny": [
+        "tag:worker:443", "tag:vault-relay:443",
+        "owner-pc:443", "iphone:443", "nas:443"
+      ]
+    },
+    {
+      "src": "tag:worker",
+      "proto": "tcp",
+      "deny": [
+        "tag:muse:22", "tag:muse:443", "tag:muse:445", "tag:muse:3389",
+        "tag:vault-relay:22", "tag:vault-relay:443", "tag:vault-relay:445", "tag:vault-relay:3389",
+        "owner-pc:22", "owner-pc:443", "owner-pc:445", "owner-pc:3389",
+        "iphone:22", "iphone:443", "iphone:445", "iphone:3389",
+        "nas:22", "nas:443", "nas:445", "nas:3389"
+      ]
+    },
+    {
+      "src": "tag:worker",
+      "proto": "udp",
+      "deny": [
+        "tag:muse:443", "tag:vault-relay:443",
+        "owner-pc:443", "iphone:443", "nas:443"
+      ]
+    },
+    {
+      "src": "tag:vault-relay",
+      "proto": "tcp",
+      "deny": [
+        "tag:muse:22", "tag:muse:443", "tag:muse:445", "tag:muse:3389",
+        "tag:worker:22", "tag:worker:443", "tag:worker:445", "tag:worker:3389",
+        "owner-pc:22", "owner-pc:443", "owner-pc:445", "owner-pc:3389",
+        "iphone:22", "iphone:443", "iphone:445", "iphone:3389",
+        "nas:22", "nas:443", "nas:445", "nas:3389"
+      ]
+    },
+    {
+      "src": "tag:vault-relay",
+      "proto": "udp",
+      "deny": [
+        "tag:muse:443", "tag:worker:443",
+        "owner-pc:443", "iphone:443", "nas:443"
+      ]
+    },
+    {
+      "src": "owner-pc",
+      "proto": "tcp",
+      "accept": ["tag:worker:22", "tag:vault-relay:443"],
+      "deny": [
+        "tag:muse:22", "tag:muse:443", "tag:muse:445", "tag:muse:3389",
+        "tag:worker:443", "tag:worker:445", "tag:worker:3389",
+        "tag:vault-relay:22", "tag:vault-relay:445", "tag:vault-relay:3389"
+      ]
+    },
+    {
+      "src": "owner-pc",
+      "proto": "udp",
+      "deny": ["tag:muse:443", "tag:worker:443", "tag:vault-relay:443"]
+    },
+    {
+      "src": "iphone",
+      "proto": "tcp",
+      "deny": [
+        "tag:muse:22", "tag:muse:443", "tag:muse:445", "tag:muse:3389",
+        "tag:worker:22", "tag:worker:443", "tag:worker:445", "tag:worker:3389",
+        "tag:vault-relay:22", "tag:vault-relay:443", "tag:vault-relay:445", "tag:vault-relay:3389"
+      ]
+    },
+    {
+      "src": "iphone",
+      "proto": "udp",
+      "deny": ["tag:muse:443", "tag:worker:443", "tag:vault-relay:443"]
+    },
+    {
+      "src": "nas",
+      "proto": "tcp",
+      "deny": [
+        "tag:muse:22", "tag:muse:443", "tag:muse:445", "tag:muse:3389",
+        "tag:worker:22", "tag:worker:443", "tag:worker:445", "tag:worker:3389",
+        "tag:vault-relay:22", "tag:vault-relay:443", "tag:vault-relay:445", "tag:vault-relay:3389"
+      ]
+    },
+    {
+      "src": "nas",
+      "proto": "udp",
+      "deny": ["tag:muse:443", "tag:worker:443", "tag:vault-relay:443"]
+    }
+  ]
+}
